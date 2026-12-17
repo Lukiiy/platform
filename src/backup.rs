@@ -28,9 +28,7 @@ pub fn server_backup_dir(config: &Config, server: &ServerEntry) -> PathBuf {
 
 /// Creates a backup!
 pub fn create(config: &Config, server: &ServerEntry) -> Result<PathBuf> {
-    if !server.path.exists() {
-        return Err(log_error(format!("Server folder does not exist: {}", server.path.display())));
-    }
+    if !server.path.is_dir() { bail!("Server folder does not exist: {}", server.path.display()); }
 
     let dir = server_backup_dir(config, server);
 
