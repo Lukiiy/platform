@@ -49,9 +49,11 @@ pub fn create(config: &Config, server: &ServerEntry) -> Result<PathBuf> {
 
 fn add_directory<W: Write + Seek>(zip: &mut ZipWriter<W>, source: &Path, current: &Path, options: SimpleFileOptions) -> Result<()> {
     for entry in fs::read_dir(current)? {
-        let path = entry?.path();
+        let entry = entry?;
+        let path = entry.path();
+        let kind = entry.file_type()?;
 
-        if should_exclude(&path) {
+        if kind.is_symlink() || should_exclude(&path, kind.is_dir()) { // ignore symlinks & excluded
             continue;
         }
 
