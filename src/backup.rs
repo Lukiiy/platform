@@ -55,13 +55,11 @@ fn add_directory<W: Write + Seek>(zip: &mut ZipWriter<W>, source: &Path, current
             continue;
         }
 
-        if path.is_dir() {
+        if kind.is_dir() {
             add_directory(zip, source, &path, options)?;
-        } else {
-            let relative = path.strip_prefix(source).map_err(|error| log_error(error.to_string()))?.to_string_lossy().replace('\\', "/");
-
-            zip.start_file(relative, options)?;
-            io::copy(&mut File::open(&path)?, zip)?;
+        } else if kind.is_file() {
+            zip.start_file(&path.strip_prefix(source)?.to_string_lossy().replace('\\', "/"), options)?;
+            io::copy(&mut File::open(&path)?, zip).with_context(|| format!("Compressing {}", path.display()))?;
         }
     }
 
