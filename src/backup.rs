@@ -127,7 +127,7 @@ fn extract(source: &Path, target: &Path) -> Result<()> {
 
     for i in 0..archive.len() {
         let mut entry = archive.by_index(i)?;
-        let enclosed = entry.enclosed_name().ok_or_else(|| log_error("unsafe path"))?;
+        let enclosed = entry.enclosed_name().context("unsafe path")?;
         let output = target.join(enclosed);
 
         if entry.is_dir() {
