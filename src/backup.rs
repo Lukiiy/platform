@@ -66,12 +66,12 @@ fn add_directory<W: Write + Seek>(zip: &mut ZipWriter<W>, source: &Path, current
     Ok(())
 }
 
-fn should_exclude(target: &Path) -> bool {
-    let Some(name) = target.file_name().and_then(|n| n.to_str()) else {
+fn should_exclude(path: &Path, directory: bool) -> bool {
+    let Some(name) = path.file_name().and_then(|n| n.to_str()) else {
         return false;
     };
 
-    if target.is_dir() {
+    if directory {
         EXCLUDED_DIRS.contains(&name)
     } else {
         EXCLUDED_FILES.contains(&name)
