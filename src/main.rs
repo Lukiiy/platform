@@ -229,25 +229,33 @@ async fn software_menu(config: &mut Config, index: usize) -> Result<()> {
                 if target_version != current_version { ui::warn("This will change version!"); }
 
                 if Confirm::new().with_prompt("Proceed?").default(false).interact()? {
-                    match soft_manager.ensure_jar(target_software, &target_version).await {
-                        Ok((_, name)) => {
-                            let changed = target_software != current_software || target_version != current_version || current_jar.as_deref() != Some(name.as_str());
+                    let jar_name = if target_software == Software::Custom {
+                        None
+                    } else {
+                        match soft_manager.ensure_jar(target_software, &target_version).await {
+                            Ok((_, name)) => Some(name),
 
-                            config.servers[index].software = target_software;
-                            config.servers[index].mc_version = target_version;
-                            config.servers[index].jar_name = Some(name);
-                            config.servers[index].installed = false;
+                            Err(e) => {
+                                ui::err(&e.to_string());
+                                ui::pause("Press Enter...");
 
-                            config.save()?;
-
-                            if changed {
-                                ui::ok("Changed.");
-                            } else {
-                                ui::info("Nothing changed.");
+                                continue;
                             }
                         }
+                    };
 
-                        Err(e) => ui::err(&e.to_string())
+                    let changed = target_software != current_software || target_version != current_version || current_jar != jar_name;
+
+                    config.servers[index].software = target_software;
+                    config.servers[index].mc_version = target_version;
+                    config.servers[index].jar_name = jar_name;
+                    config.servers[index].installed = false;
+                    config.save()?;
+
+                    if changed {
+                        ui::ok("Changed.");
+                    } else {
+                        ui::info("Nothing changed.");
                     }
 
                     ui::pause("Press Enter...");
