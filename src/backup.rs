@@ -103,7 +103,8 @@ pub fn list(config: &Config, server: &ServerEntry) -> Result<Vec<Backup>> {
 }
 
 pub fn remove(backup: &Backup) -> Result<()> {
-    fs::remove_file(&backup.path)
+    fs::remove_file(&backup.path)?;
+    Ok(())
 }
 
 pub fn restore_backup(server: &ServerEntry, backup: &Backup) -> Result<()> {
