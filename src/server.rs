@@ -22,6 +22,7 @@ use crate::software::Software;
 static SERVERSTARTER_PATH: OnceLock<PathBuf> = OnceLock::new();
 static TERMINAL_FILTER: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\x1B\[[0-?]*[ -/]*[@-~]").unwrap());
 const THREAD_STACK_SIZE: usize = 262144; // 256 * 1024
+const PREFERRED_CUSTOMJAR: &str = "server.jar";
 
 pub fn run_server(entry: &mut ServerEntry, jar_path: &Path) -> Result<()> {
     let config = Config::load()?;
@@ -286,14 +287,21 @@ fn remove_term_noise(line: &str) -> String {
     }
 }
 
-pub fn get_custom_jar(server_path: &Path) -> Result<PathBuf> {
-    for entry in fs::read_dir(server_path)? {
-        let path = entry?.path();
-
-        if path.extension().map_or(false, |e| e == "jar") { return Ok(path); }
+pub fn get_custom_jar(server_dir: &Path) -> Result<PathBuf> {
+    let preferred = server_dir.join(PREFERRED_CUSTOMJAR);
+    if preferred.is_file() {
+        return Ok(preferred);
     }
 
-    Err(anyhow::anyhow!("No .jar found in \"{}\".", server_path.display()))
+    for entry in fs::read_dir(server_dir)? {
+        let path = entry?.path();
+
+        if path.is_file() && path.extension().is_some_and(|ext| ext.eq_ignore_ascii_case("jar")) {
+            return Ok(path);
+        }
+    }
+
+    anyhow::bail!("No .jar file found in server folder.")
 }
 
 fn format_line(line: &str, regex: &Regex) -> String {
