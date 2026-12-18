@@ -109,7 +109,7 @@ pub fn remove_dir(path: &Path) -> Result<()> {
     }
 }
 
-// nicely reformats a file/folder's size
+/// nicely reformats a file/folder's size
 pub fn format_size(size: u64) -> String {
     const KB: f64 = 1024.0;
     const MB: f64 = KB * 1024.0;
