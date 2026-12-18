@@ -7,15 +7,15 @@ use crate::ui;
 /// path: The path of the folder to open.
 pub fn open_folder(path: &str) {
     #[cfg(target_os = "windows")]
-    let cmd = ("explorer", path);
+    let cmd = "explorer";
 
     #[cfg(target_os = "macos")]
-    let cmd = ("open", path);
+    let cmd = "open";
 
     #[cfg(not(any(target_os = "windows", target_os = "macos")))]
-    let cmd = ("xdg-open", path);
+    let cmd = "xdg-open";
 
-    if process::Command::new(cmd.0).arg(cmd.1).spawn().is_err() {
+    if process::Command::new(cmd).arg(path).spawn().is_err() {
         ui::warn(&format!("Could not open: {path}"));
     }
 }
