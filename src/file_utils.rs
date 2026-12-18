@@ -26,17 +26,23 @@ pub fn open_folder(path: &str) {
 /// dest: Path to end folder.
 ///
 /// Returns an error if the copy fails.
-pub fn copy(target: &Path, dest: &Path) -> Result<()> {
-    if target.is_dir() {
+pub fn copy(source: &Path, dest: &Path) -> Result<()> {
+    let kind = fs::symlink_metadata(source)?;
+
+    if kind.is_symlink() {
+        bail!("Cannot copy symlink: {}", source.display());
+    }
+
+    if kind.is_dir() {
         fs::create_dir_all(dest)?;
 
-        for thing in fs::read_dir(target)? {
-            let entry = thing?;
+        for entry in fs::read_dir(source)? {
+            let entry = entry?;
 
             copy(&entry.path(), &dest.join(entry.file_name()))?;
         }
-    } else {
-        fs::copy(target, dest)?;
+    } else if kind.is_file() {
+        fs::copy(source, dest)?;
     }
 
     Ok(())
