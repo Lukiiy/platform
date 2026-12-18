@@ -42,6 +42,21 @@ pub fn copy(target: &Path, dest: &Path) -> Result<()> {
     Ok(())
 }
 
+/// Moves a file or directory to a destination.
+///
+/// source: Path to target
+/// dest`: Path to destination
+pub fn move_path(source: &Path, dest: &Path) -> Result<()> {
+    if fs::rename(source, dest).is_ok() {
+        return Ok(());
+    }
+
+    copy(source, dest)?;
+    remove_path(source)?;
+
+    Ok(())
+}
+
 /// Moves a directory to a new location.
 ///
 /// source: Path to the source;
