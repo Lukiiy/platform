@@ -85,17 +85,22 @@ pub fn list(config: &Config, server: &ServerEntry) -> Result<Vec<Backup>> {
         return Ok(Vec::new());
     }
 
-    let mut backups: Vec<Backup> = fs::read_dir(dir)?
-        .filter_map(|entry| entry.ok()).filter(|entry| entry.path().extension().and_then(|x| x.to_str()) == Some("zip"))
-        .filter_map(|e| {
-            let metadata = e.metadata().ok()?;
+    let mut backups = Vec::new();
 
-            metadata.is_file().then(|| Backup {
-                name: e.file_name().to_string_lossy().into_owned(),
-                path: e.path(),
-                size: metadata.len()
-            })
-        }).collect();
+    for entry in fs::read_dir(dir)? {
+        let entry = entry?;
+        let path = entry.path();
+        if path.extension().is_none_or(|ext| ext != "zip") { continue; }
+
+        let metadata = entry.metadata()?;
+        if !metadata.is_file() { continue; }
+
+        backups.push(Backup {
+            name: entry.file_name().to_string_lossy().into_owned(),
+            path,
+            size: metadata.len()
+        });
+    }
 
     backups.sort_by(|a, b| b.name.cmp(&a.name));
 
