@@ -82,7 +82,7 @@ pub fn move_dir(source: &Path, dest: &Path) -> Result<()> {
 /// Creates a symlink from one folder to another!
 ///
 /// source: Path to the source;
-/// dest: Path to the end folder.
+/// dest: Path to the symlink.
 #[cfg(unix)]
 pub fn create_symlink(source: &Path, dest: &Path) -> io::Result<()> {
     os::unix::fs::symlink(source, dest)
@@ -91,7 +91,7 @@ pub fn create_symlink(source: &Path, dest: &Path) -> io::Result<()> {
 /// Creates a symlink from one folder to another!
 ///
 /// source: Path to the source;
-/// dest: Path to the end folder.
+/// dest: Path to the symlink.
 #[cfg(windows)]
 pub fn create_symlink(source: &Path, dest: &Path) -> io::Result<()> {
     if source.is_dir() {
