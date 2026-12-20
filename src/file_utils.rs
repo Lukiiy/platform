@@ -1,5 +1,5 @@
 use std::{path::Path, fs, io, os, process, io::ErrorKind};
-use anyhow::Result;
+use anyhow::{Result, bail};
 
 use crate::ui;
 
