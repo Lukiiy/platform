@@ -354,7 +354,7 @@ fn remove_server(config: &mut Config, index: usize) -> Result<bool> {
     let warn = if config.app.remove_deletion { "This action cannot be undone!" } else { "Files won't be deleted." };
 
     if Confirm::new().with_prompt(format!("Remove \"{name}\"? {warn}")).default(false).interact()? {
-        file_utils::remove_dir(&config.servers[index].path)?;
+        file_utils::remove_path(&config.servers[index].path)?;
 
         config.servers.remove(index);
         config.save()?;
@@ -503,7 +503,7 @@ fn link_action_menu(config: &mut Config, index: usize) -> Result<()> {
 
                 if Confirm::new().with_prompt(format!("Delete group? {warn}")).default(false).interact()? {
                     if config.app.remove_deletion {
-                        file_utils::remove_dir(&config.foldersync_dir(&config.folder_syncs[index]))?;
+                        file_utils::remove_path(&config.foldersync_dir(&config.folder_syncs[index]))?;
                     }
 
                     config.folder_syncs.remove(index);
@@ -618,7 +618,7 @@ fn global_settings(config: &mut Config) -> Result<()> {
                     ui::warn("Target folder exists and is not empty, aborting.");
                     ui::pause("Press Enter...");
                 } else if Confirm::new().with_prompt(format!("Move data to \"{}\"?", new_path.display())).default(false).interact()? {
-                    match file_utils::move_dir(&config.app.data_dir, &new_path) {
+                    match file_utils::move_path(&config.app.data_dir, &new_path) {
                         Ok(()) => {
                             config.app.data_dir = new_path;
                             config.save()?;
