@@ -54,27 +54,11 @@ pub fn copy(source: &Path, dest: &Path) -> Result<()> {
 /// dest`: Path to destination
 pub fn move_path(source: &Path, dest: &Path) -> Result<()> {
     if fs::rename(source, dest).is_ok() {
-        return Ok(());
+        return Ok(()); // same drive yayy
     }
 
     copy(source, dest)?;
     remove_path(source)?;
-
-    Ok(())
-}
-
-/// Moves a directory to a new location.
-///
-/// source: Path to the source;
-/// dest: Path to the end folder.
-pub fn move_dir(source: &Path, dest: &Path) -> Result<()> {
-    if fs::rename(source, dest).is_ok() {
-        return Ok(()); // same drive yayy
-    }
-
-    fs::create_dir_all(dest)?;
-    copy(source, dest)?;
-    fs::remove_dir_all(source)?;
 
     Ok(())
 }
