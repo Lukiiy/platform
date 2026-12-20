@@ -106,13 +106,16 @@ pub fn is_managed_symlink(path: &Path, group_source: &Path) -> bool {
     path.is_symlink() && fs::read_link(path).map(|t| t.starts_with(group_source)).unwrap_or(false)
 }
 
-/// Removes a directory, ignoring errors if the directory does not exist.
-pub fn remove_dir(path: &Path) -> Result<()> {
-    match fs::remove_dir_all(path) {
-        Ok(()) => Ok(()),
-        Err(e) if e.kind() == ErrorKind::NotFound => Ok(()),
-        Err(e) => Err(e.into()),
+/// Removes a file, directory, or symlink.
+pub fn remove_path(path: &Path) -> Result<()> {
+    match fs::symlink_metadata(path) {
+        Ok(meta) if meta.is_dir() => fs::remove_dir_all(path)?,
+        Ok(_) => fs::remove_file(path)?,
+        Err(e) if e.kind() == ErrorKind::NotFound => return Ok(()),
+        Err(e) => return Err(e.into())
     }
+
+    Ok(())
 }
 
 /// nicely reformats a file/folder's size
